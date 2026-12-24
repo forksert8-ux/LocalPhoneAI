@@ -13,7 +13,6 @@ import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import com.google.mlkit.vision.common.InputImage
 import com.google.mlkit.vision.text.TextRecognition
-import com.google.mlkit.vision.text.TextRecognizerOptions
 import java.util.Locale
 
 class MainActivity : AppCompatActivity() {
@@ -198,7 +197,7 @@ class MainActivity : AppCompatActivity() {
             val image = InputImage.fromBitmap(bitmap, 0)
 
             TextRecognition
-                .getClient(TextRecognizerOptions.DEFAULT_OPTIONS)
+                .getClient()
                 .process(image)
                 .addOnSuccessListener { result ->
                     val recognized = result.text?.trim().orEmpty()
