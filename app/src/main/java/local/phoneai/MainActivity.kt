@@ -11,8 +11,6 @@ import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AppCompatActivity
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
-import com.google.mlkit.vision.common.InputImage
-import com.google.mlkit.vision.text.TextRecognition
 import java.util.Locale
 
 class MainActivity : AppCompatActivity() {
@@ -38,8 +36,8 @@ class MainActivity : AppCompatActivity() {
     ) { bitmap ->
         if (bitmap != null) {
             lastBitmap = bitmap
-            addBotMessage("Фото получено. Читаю текст...")
-            recognizeBitmap(bitmap)
+            addBotMessage("Фото сделано и сохранено в приложении.")
+            speak("Фото сделано.")
         } else {
             addBotMessage("Фото отменено.")
         }
@@ -80,8 +78,8 @@ class MainActivity : AppCompatActivity() {
         initTTS()
 
         addBotMessage(
-            "Привет. Я локальный ассистент. Нажми 📷, чтобы сфотографировать текст, " +
-                "или напиши «помощь»."
+            "Привет. Я локальный ассистент. Нажми 📷, чтобы сделать фото, " +
+                "или напиши «помощь». Распознавание текста с фото добавлю следующим обновлением."
         )
 
         sendButton.setOnClickListener {
@@ -114,14 +112,14 @@ class MainActivity : AppCompatActivity() {
             }
 
             Action.READ_PHOTO -> {
-                val bitmap = lastBitmap
-
-                if (bitmap == null) {
+                if (lastBitmap == null) {
                     addBotMessage("Сначала нажми 📷 и сделай фото.")
                 } else {
-                    addBotMessage(result.reply)
-                    speak(result.reply)
-                    recognizeBitmap(bitmap)
+                    val msg = "Фото есть. Распознавание текста (OCR) я включу следующим обновлением — " +
+                        "сейчас библиотека капризничает с версиями, и я не хочу ломать тебе сборку. " +
+                        "Само фото уже сохранено."
+                    addBotMessage(msg)
+                    speak("Распознавание текста будет в следующем обновлении.")
                 }
             }
 
@@ -189,35 +187,6 @@ class MainActivity : AppCompatActivity() {
             voiceLauncher.launch(intent)
         } catch (e: Exception) {
             addBotMessage("На этом телефоне нет доступного голосового распознавателя.")
-        }
-    }
-
-    private fun recognizeBitmap(bitmap: Bitmap) {
-        try {
-            val image = InputImage.fromBitmap(bitmap, 0)
-
-            TextRecognition
-                .getClient()
-                .process(image)
-                .addOnSuccessListener { result ->
-                    val recognized = result.text?.trim().orEmpty()
-
-                    if (recognized.isEmpty()) {
-                        addBotMessage(
-                            "Текст на фото не найден. " +
-                                "Текущий OCR лучше всего работает с английским/латиницей. " +
-                                "Для русского текста следующим шагом добавим Tesseract."
-                        )
-                    } else {
-                        addBotMessage("Распознано:\n$recognized")
-                        speak(recognized)
-                    }
-                }
-                .addOnFailureListener { e ->
-                    addBotMessage("Ошибка OCR: ${e.message}")
-                }
-        } catch (e: Exception) {
-            addBotMessage("Не удалось обработать фото: ${e.message}")
         }
     }
 
